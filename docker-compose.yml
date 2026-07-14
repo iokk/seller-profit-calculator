@@ -6,4 +6,4 @@ services:
     container_name: seller-profit-calculator
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8088:80"
+      - "127.0.0.1:${APP_PORT:-8088}:80"

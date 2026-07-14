@@ -17,7 +17,7 @@ import ResultPanel from './components/ResultPanel.vue'
           回答两个核心问题：我卖这个价能赚多少？我要赚这个利润应该卖多少？
         </p>
         <div class="hero-links" aria-label="项目链接">
-          <a href="https://temu.nowdn.com/" rel="noopener noreferrer">在线使用</a>
+          <a href="https://123.nowdn.com/" rel="noopener noreferrer">在线使用</a>
           <a href="https://github.com/iokk/seller-profit-calculator" target="_blank" rel="noopener noreferrer">
             GitHub 开源
           </a>

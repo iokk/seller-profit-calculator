@@ -9,7 +9,7 @@
 - 当前售价能赚多少？
 - 想达到目标利润率，建议售价应该是多少？
 
-在线使用：<https://temu.nowdn.com/>
+在线使用：<https://123.nowdn.com/>
 
 GitHub：<https://github.com/iokk/seller-profit-calculator>
 
@@ -135,7 +135,7 @@ ports:
 示例：
 
 ```txt
-temu.nowdn.com -> http://127.0.0.1:8088
+123.nowdn.com -> http://127.0.0.1:8088
 ```
 
 部署步骤：
