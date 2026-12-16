@@ -9,7 +9,7 @@
 - 当前售价能赚多少？
 - 想达到目标利润率，建议售价应该是多少？
 
-在线使用：<https://123.nowdn.com/>
+[白子跨境](https://nowdn.com/) · [工具与项目](https://nowdn.com/#tools) · [开发手记](https://nowdn.com/#notes) · [在线试算](https://123.nowdn.com/)
 
 GitHub：<https://github.com/iokk/seller-profit-calculator>
 
@@ -33,7 +33,13 @@ GitHub：<https://github.com/iokk/seller-profit-calculator>
 
 ## 隐私说明
 
-这个工具不需要登录。计算在浏览器本地完成，不上传你的成本、售价、利润或业务数据。
+计算在浏览器中完成。输入数据保存在本机 localStorage，共用设备使用后请点「重置」。报价截图包含成本与利润，转发前请检查内容。页面不加载第三方统计脚本，点击「获取参考汇率」才会访问 Frankfurter，查询币种对，未提交经营数据。也可直接手填汇率。
+
+## 静态发布和验证
+
+运行 `npm ci` 和 `npm run build` 后，将整个 `dist/` 目录中的文件上传至静态网站根目录，包含按需加载的截图模块。无需运行 Node 服务或数据库。自托管时替换 index.html、public/robots.txt 和 public/sitemap.xml 中的站点地址。
+
+使用 Node.js 22.22 或更高版本执行 `node --experimental-strip-types --test tests/profit.test.mjs` 检查利润反算及高费率边界。
 
 <details>
 <summary><strong>计算逻辑</strong></summary>
@@ -145,7 +151,7 @@ ports:
 3. 在项目目录执行 `docker compose up -d --build`。
 4. 在 1Panel 网站中创建反向代理。
 5. 申请并开启 HTTPS 证书。
-6. 访问域名确认页面、图标、统计代码和静态资源加载正常。
+6. 访问域名确认页面、图标、导航和静态资源加载正常。
 
 上线后建议检查：
 

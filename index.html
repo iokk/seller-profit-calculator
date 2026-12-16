@@ -15,35 +15,29 @@
     <link rel="canonical" href="https://123.nowdn.com/" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#0F766E" />
+    <meta name="theme-color" content="#1954cd" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="zh_CN" />
-    <meta property="og:site_name" content="跨境卖家计算器" />
-    <meta property="og:title" content="跨境卖家计算器 | 利润、成本、费率和建议售价核算" />
+    <meta property="og:site_name" content="白子跨境" />
+    <meta property="og:title" content="跨境电商利润计算器 · 保本价与目标售价｜白子跨境" />
     <meta
       property="og:description"
       content="用于跨境电商卖家核算当前售价利润、固定成本、比例扣款、目标利润和建议售价。"
     />
     <meta property="og:url" content="https://123.nowdn.com/" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="跨境卖家计算器 | 利润、成本、费率和建议售价核算" />
+    <meta name="twitter:title" content="跨境电商利润计算器 · 保本价与目标售价｜白子跨境" />
     <meta
       name="twitter:description"
       content="快速核算当前售价利润、目标利润建议售价、固定成本和比例扣款，适合跨境卖家报价前估算。"
     />
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-B12XSZXNYD"></script>
-    <script>
-      window.dataLayer = window.dataLayer || []
-      function gtag(){dataLayer.push(arguments)}
-      gtag('js', new Date())
-      gtag('config', 'G-B12XSZXNYD')
-    </script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "跨境卖家计算器",
         "url": "https://123.nowdn.com/",
+        "isPartOf": {"@type": "WebSite", "name": "白子跨境", "url": "https://nowdn.com/"},
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Web",
         "inLanguage": "zh-CN",
@@ -57,10 +51,51 @@
         }
       }
     </script>
-    <title>跨境卖家计算器 | 利润、成本、费率和建议售价核算</title>
+    <title>跨境电商利润计算器 · 保本价与目标售价｜白子跨境</title>
   </head>
   <body>
-    <div id="app"></div>
+    <div class="app">
+      <header class="site-header">
+        <a class="brand" href="https://nowdn.com/">白子跨境</a>
+        <nav aria-label="主导航">
+          <a href="https://nowdn.com/#tools">工具与项目</a>
+          <a href="https://nowdn.com/#notes">开发手记</a>
+          <a href="https://github.com/iokk/seller-profit-calculator">源码 ↗</a>
+        </nav>
+      </header>
+      <main>
+        <section class="hero">
+          <div>
+            <p class="badge">本地计算 · 无需登录</p>
+            <h1>跨境卖家利润计算器</h1>
+          </div>
+          <div class="hero-side">
+            <p class="subtitle">按当前售价估算每单利润，或从目标利润率反推报价。</p>
+            <nav class="hero-links" aria-label="计算器导航">
+              <a href="#inputs">填写成本</a>
+              <a href="#results">查看结果</a>
+              <a href="#guide">计算说明</a>
+            </nav>
+          </div>
+        </section>
+        <div id="app"><noscript>请启用 JavaScript 进行实时试算，或参考下方公式手动计算。</noscript></div>
+      </main>
+      <footer class="footer" id="guide">
+        <section>
+          <h2>如何核算每单利润？</h2>
+          <p>选取场景模板，替换示例数据。将货款、运费、仓储和税费折成同一币种，再填按售价扣除的费率。售价 100 元、固定成本 60 元、扣费 10% 时，每单利润为 30 元。</p>
+        </section>
+        <section>
+          <h2>保本价与目标售价</h2>
+          <p>保本价 = 固定成本 ÷（1 − 总扣费率）。反推目标售价时，分母再减去目标利润率。分母须大于零。结果仅供估算，实际费用以账单为准。</p>
+        </section>
+        <section>
+          <h2>隐私与开源</h2>
+          <p>浏览器在本机保存试算输入，共用设备请在离开前点「重置」。仅主动获取汇率时向 Frankfurter 查询币种对，不发送售价、成本或利润。</p>
+          <a class="footer-link" href="https://github.com/iokk/seller-profit-calculator">MIT 开源 · 查看代码</a>
+        </section>
+      </footer>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

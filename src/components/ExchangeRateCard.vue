@@ -10,6 +10,7 @@ const rate = ref<number | null>(null)
 const customRate = ref('')
 const rateDate = ref('')
 const isLoading = ref(false)
+let controller: AbortController | undefined
 
 const currencyOptions: { value: Currency; label: string }[] = [
   { value: 'CNY', label: 'CNY' },
@@ -43,7 +44,10 @@ watch(
   [quoteCurrency, referenceCurrency],
   () => {
     customRate.value = ''
-    fetchRate()
+    controller?.abort()
+    isLoading.value = false
+    rate.value = null
+    rateDate.value = ''
   },
   { immediate: true }
 )
@@ -58,25 +62,29 @@ watch(
 async function fetchRate() {
   if (referenceCurrency.value === quoteCurrency.value) return
 
+  const request = new AbortController()
+  controller = request
   isLoading.value = true
   rate.value = null
 
   try {
     const response = await fetch(
-      `https://api.frankfurter.dev/v2/rate/${referenceCurrency.value}/${quoteCurrency.value}`
+      `https://api.frankfurter.dev/v2/rate/${referenceCurrency.value}/${quoteCurrency.value}`,
+      { signal: request.signal, referrerPolicy: 'no-referrer' }
     )
 
     if (!response.ok) throw new Error('rate unavailable')
 
     const data = (await response.json()) as { date?: string; rate?: number }
-    if (!Number.isFinite(data.rate)) throw new Error('rate unavailable')
+    if (request.signal.aborted) return
+    if (!Number.isFinite(data.rate) || Number(data.rate) <= 0) throw new Error('rate unavailable')
 
     rate.value = Number(data.rate)
     rateDate.value = data.date || ''
   } catch {
-    rateDate.value = ''
+    if (!request.signal.aborted) rateDate.value = '获取失败，请手动输入'
   } finally {
-    isLoading.value = false
+    if (!request.signal.aborted) isLoading.value = false
   }
 }
 
@@ -104,13 +112,13 @@ function formatRate(value: number) {
         <p class="eyebrow">Exchange Rate</p>
         <h2>汇率参考</h2>
       </div>
-      <span class="result-pill">{{ isLoading ? '正在更新' : 'Frankfurter' }}</span>
+      <button type="button" :disabled="isLoading" @click="fetchRate">{{ isLoading ? '正在更新' : '获取参考汇率' }}</button>
     </div>
 
     <div class="exchange-row">
       <div class="exchange-pair">
         <span>1</span>
-        <select v-model="referenceCurrency">
+        <select v-model="referenceCurrency" aria-label="参考币种">
           <option
             v-for="option in currencyOptions"
             :key="option.value"
@@ -158,7 +166,7 @@ function formatRate(value: number) {
     <div class="exchange-note">
       <strong>汇率仅作参考</strong>
       <span>
-        自动汇率来自 Frankfurter，更新时间 {{ rateDate || '以接口返回为准' }}。实际收款、结汇、平台入账和支付服务商扣费可能使用不同汇率、手续费或结算时间，请以账单为准。
+        点击获取时向 Frankfurter 发送币种对，也可直接手填汇率。{{ rateDate }} 实际收款、结汇、平台入账和支付服务商扣费可能使用不同汇率、手续费或结算时间，请以账单为准。
       </span>
     </div>
   </section>

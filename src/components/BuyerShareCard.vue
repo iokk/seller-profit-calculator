@@ -21,7 +21,7 @@ async function copyImage() {
 
   try {
     await copyElementAsImage(cardRef.value)
-    status.value = '图片已复制，可以直接粘贴给买家。'
+    status.value = '图片已复制，分享前请核对成本与利润信息。'
   } catch (error) {
     status.value = error instanceof Error ? error.message : '复制失败，请使用下载截图。'
   }
@@ -35,15 +35,17 @@ async function copyImage() {
         <p class="eyebrow">Buyer Card</p>
         <h2>报价核对工具</h2>
       </div>
-      <div class="button-group">
+      <div v-if="store.result.canRecommendPrice" class="button-group">
         <button @click="downloadImage">一键截图</button>
         <button class="secondary" @click="copyImage">复制图片</button>
       </div>
     </div>
 
-    <p v-if="status" class="status">{{ status }}</p>
+    <p v-if="!store.result.canRecommendPrice">{{ store.result.pricingWarning }}</p>
+    <p v-else>截图含成本、扣费和利润，分享前请核对。</p>
+    <p v-if="status && store.result.canRecommendPrice" class="status">{{ status }}</p>
 
-    <div ref="cardRef" class="buyer-card">
+    <div v-if="store.result.canRecommendPrice" ref="cardRef" class="buyer-card">
       <p class="buyer-badge">Price Check</p>
 
       <div class="share-headline">
@@ -156,7 +158,7 @@ async function copyImage() {
         </ol>
       </div>
 
-      <p class="buyer-note">此清单为估算参考，实际费用会因平台、物流、地区和活动政策变化；页面本地计算，不需要登录，不上传或保存你的业务数据。</p>
+      <p class="buyer-note">此清单为估算参考，实际费用会因平台、物流、地区和活动政策变化；页面本地计算，不需要登录，输入值保存在本机浏览器。</p>
 
       <div class="buyer-footer">
         <span>开源工具 · 本地计算 · 隐私友好</span>

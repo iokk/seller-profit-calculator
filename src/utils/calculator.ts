@@ -10,7 +10,7 @@ export function calculateProfit(input: CalculatorInput): CalculationResult {
     clean(input.returnLossCost) +
     clean(input.otherCost)
 
-  const variableFeeRate = clampRate(
+  const variableFeeRate = roundRate(
     clean(input.platformFeeRate) +
       clean(input.paymentFeeRate) +
       clean(input.adFeeRate) +
@@ -19,15 +19,15 @@ export function calculateProfit(input: CalculatorInput): CalculationResult {
       clean(input.otherFeeRate)
   )
 
-  const targetProfitRate = clampRate(clean(input.targetProfitRate))
-  const pricingRate = variableFeeRate + targetProfitRate
+  const targetProfitRate = roundRate(clean(input.targetProfitRate))
+  const pricingRate = roundRate(variableFeeRate + targetProfitRate)
   const canRecommendPrice = fixedCost > 0 && pricingRate < 1
   const pricingWarning =
     pricingRate >= 1
       ? '当前比例扣款与目标利润率合计已达到或超过 100%，无法反推合理建议售价。'
-      : ''
+      : fixedCost === 0 ? '请填写固定成本后再反推建议售价。' : ''
   const recommendedPrice = canRecommendPrice ? fixedCost / (1 - pricingRate) : 0
-  const breakEvenPrice = fixedCost > 0 ? fixedCost / (1 - variableFeeRate) : 0
+  const breakEvenPrice = fixedCost > 0 && variableFeeRate < 1 ? fixedCost / (1 - variableFeeRate) : 0
   const totalVariableFee = recommendedPrice * variableFeeRate
   const platformFee = recommendedPrice * clean(input.platformFeeRate)
   const paymentFee = recommendedPrice * clean(input.paymentFeeRate)
@@ -70,6 +70,7 @@ function clean(value: number) {
   return Number.isFinite(value) ? Math.max(value, 0) : 0
 }
 
-function clampRate(value: number) {
-  return Math.min(Math.max(value, 0), 0.95)
+function roundRate(value: number) {
+  // Percent inputs have two decimal places. Avoid a fractional residue at 100%.
+  return Math.round(value * 10000) / 10000
 }

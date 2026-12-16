@@ -121,7 +121,11 @@ export const useCalculatorStore = defineStore('calculator', () => {
   watch(
     input,
     (value) => {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(value))
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(value))
+      } catch {
+        // Restricted browsers can still calculate without persistence.
+      }
     },
     { deep: true }
   )

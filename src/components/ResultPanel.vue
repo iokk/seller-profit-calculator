@@ -25,7 +25,7 @@ const costShares = computed(() => {
 </script>
 
 <template>
-  <aside class="sidebar-stack">
+  <aside id="results" class="sidebar-stack">
     <section class="card result-card">
       <div class="result-header">
         <div>
@@ -54,7 +54,7 @@ const costShares = computed(() => {
             <svg viewBox="0 0 24 24"><path d="M12 3v18" /><path d="M17 7.5c-.7-1-2-1.5-3.7-1.5H10a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H9.5c-1.6 0-2.9-.6-3.7-1.6" /></svg>
           </span>
           <p>想赚目标利润应卖</p>
-          <strong>{{ formatMoney(store.result.recommendedPrice, store.input.currency) }}</strong>
+          <strong>{{ store.result.canRecommendPrice ? formatMoney(store.result.recommendedPrice, store.input.currency) : '—' }}</strong>
           <span>目标利润率 {{ formatPercent(store.input.targetProfitRate) }}</span>
         </div>
       </div>
@@ -106,7 +106,7 @@ const costShares = computed(() => {
             </span>
             <span>保本售价</span>
           </div>
-          <strong>{{ formatMoney(store.result.breakEvenPrice, store.input.currency) }}</strong>
+          <strong>{{ store.result.variableFeeRate < 1 ? formatMoney(store.result.breakEvenPrice, store.input.currency) : '—' }}</strong>
         </div>
 
         <div class="metric-card profit-card">
@@ -116,7 +116,7 @@ const costShares = computed(() => {
             </span>
             <span>目标售价利润</span>
           </div>
-          <strong class="profit">{{ formatMoney(store.result.profit, store.input.currency) }}</strong>
+          <strong class="profit">{{ store.result.canRecommendPrice ? formatMoney(store.result.profit, store.input.currency) : '—' }}</strong>
         </div>
 
         <div class="metric-card margin-card">
@@ -126,7 +126,7 @@ const costShares = computed(() => {
             </span>
             <span>目标售价利润率</span>
           </div>
-          <strong class="profit">{{ formatPercent(store.result.profitRate) }}</strong>
+          <strong class="profit">{{ store.result.canRecommendPrice ? formatPercent(store.result.profitRate) : '—' }}</strong>
         </div>
 
         <div class="metric-card fee-card">
@@ -150,7 +150,7 @@ const costShares = computed(() => {
         </div>
       </div>
 
-      <div class="cost-share-card">
+      <div v-if="store.result.canRecommendPrice" class="cost-share-card">
         <div class="cost-share-header">
           <strong>成本占比</strong>
           <span>按建议售价展示</span>
@@ -174,7 +174,7 @@ const costShares = computed(() => {
       <div class="notice">页面同时回答“当前售价能赚多少”和“达到目标利润应卖多少”。比例扣款按售价计算，固定扣款直接计入成本。</div>
     </section>
 
-    <section class="card formula-card mini-invoice">
+    <section v-if="store.result.canRecommendPrice" class="card formula-card mini-invoice">
       <h2>核算明细</h2>
 
       <div class="formula-list">
@@ -210,7 +210,7 @@ const costShares = computed(() => {
           <strong>
             {{ formatMoney(store.result.fixedCost, store.input.currency) }} ÷
             (1 - {{ formatPercent(store.result.variableFeeRate) }}) =
-            {{ formatMoney(store.result.breakEvenPrice, store.input.currency) }}
+            {{ store.result.variableFeeRate < 1 ? formatMoney(store.result.breakEvenPrice, store.input.currency) : '—' }}
           </strong>
         </div>
 
@@ -230,7 +230,7 @@ const costShares = computed(() => {
             {{ formatMoney(store.result.fixedCost, store.input.currency) }} ÷
             (1 - {{ formatPercent(store.result.variableFeeRate) }} -
             {{ formatPercent(store.input.targetProfitRate) }}) =
-            {{ formatMoney(store.result.recommendedPrice, store.input.currency) }}
+            {{ store.result.canRecommendPrice ? formatMoney(store.result.recommendedPrice, store.input.currency) : '—' }}
           </strong>
         </div>
 
@@ -247,7 +247,7 @@ const costShares = computed(() => {
         <div>
           <span class="fee-text">平台费</span>
           <strong>
-            {{ formatMoney(store.result.recommendedPrice, store.input.currency) }} ×
+            {{ store.result.canRecommendPrice ? formatMoney(store.result.recommendedPrice, store.input.currency) : '—' }} ×
             {{ formatPercent(store.input.platformFeeRate) }} =
             {{ formatMoney(store.result.platformFee, store.input.currency) }}
           </strong>
@@ -256,7 +256,7 @@ const costShares = computed(() => {
         <div>
           <span class="fee-text">支付费</span>
           <strong>
-            {{ formatMoney(store.result.recommendedPrice, store.input.currency) }} ×
+            {{ store.result.canRecommendPrice ? formatMoney(store.result.recommendedPrice, store.input.currency) : '—' }} ×
             {{ formatPercent(store.input.paymentFeeRate) }} =
             {{ formatMoney(store.result.paymentFee, store.input.currency) }}
           </strong>
@@ -265,7 +265,7 @@ const costShares = computed(() => {
         <div>
           <span class="fee-text">广告费</span>
           <strong>
-            {{ formatMoney(store.result.recommendedPrice, store.input.currency) }} ×
+            {{ store.result.canRecommendPrice ? formatMoney(store.result.recommendedPrice, store.input.currency) : '—' }} ×
             {{ formatPercent(store.input.adFeeRate) }} =
             {{ formatMoney(store.result.adFee, store.input.currency) }}
           </strong>
@@ -274,10 +274,10 @@ const costShares = computed(() => {
         <div>
           <span class="profit-text">利润</span>
           <strong>
-            {{ formatMoney(store.result.recommendedPrice, store.input.currency) }} -
+            {{ store.result.canRecommendPrice ? formatMoney(store.result.recommendedPrice, store.input.currency) : '—' }} -
             {{ formatMoney(store.result.fixedCost, store.input.currency) }} -
             {{ formatMoney(store.result.totalVariableFee, store.input.currency) }} =
-            {{ formatMoney(store.result.profit, store.input.currency) }}
+            {{ store.result.canRecommendPrice ? formatMoney(store.result.profit, store.input.currency) : '—' }}
           </strong>
         </div>
       </div>

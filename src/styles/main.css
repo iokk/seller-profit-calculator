@@ -4,13 +4,13 @@
 
 :root {
   color-scheme: light;
-  --ink: #18202f;
-  --muted: #697386;
+  --ink: #102e48;
+  --muted: #486074;
   --line: #dfe5ec;
   --soft-line: #edf1f5;
   --surface: #ffffff;
-  --page: #f4f6f8;
-  --price: #1f6feb;
+  --page: #fff;
+  --price: #1954cd;
   --price-soft: #eaf2ff;
   --cost: #9a5b16;
   --cost-soft: #fff4df;
@@ -1049,7 +1049,7 @@ select:focus {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin-top: 22px;
-  color: #8a95a5;
+  color: #486074;
   text-align: left;
   font-size: 12px;
   line-height: 1.7;
@@ -1183,4 +1183,31 @@ select:focus {
   .cost-share-list {
     grid-template-columns: 1fr;
   }
+}
+
+.site-header, .site-header nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.site-header {
+  padding-bottom: 18px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+}
+.site-header a { color: var(--ink); text-decoration: none; }
+.site-header a:hover { color: var(--price); text-decoration: underline; }
+.brand { font-size: 22px; font-weight: 750; }
+.site-header nav { font-size: 15px; gap: 24px; }
+.footer { font-size: 14px; gap: 22px; }
+.footer h2 { color: var(--ink); font-size: 16px; }
+:focus-visible { outline: 3px solid var(--price); outline-offset: 3px; }
+#inputs, #results { scroll-margin-top: 16px; }
+@media (max-width: 520px) {
+  .site-header nav { font-size: 13px; gap: 10px; }
+  .brand { font-size: 19px; }
+  .site-header { margin-bottom: 20px; }
+  input, select { font-size: 16px; }
 }

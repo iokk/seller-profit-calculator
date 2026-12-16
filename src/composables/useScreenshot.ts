@@ -1,7 +1,6 @@
-import html2canvas from 'html2canvas'
-
 export function useScreenshot() {
   async function capture(element: HTMLElement) {
+    const { default: html2canvas } = await import('html2canvas')
     return html2canvas(element, {
       backgroundColor: '#ffffff',
       scale: 2,
