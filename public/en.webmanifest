@@ -1,0 +1,16 @@
+{
+  "name": "Seller profit calculator",
+  "short_name": "Profit calculator",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "start_url": "/en/",
+  "lang": "en",
+  "theme_color": "#f5f2ea",
+  "background_color": "#f5f2ea",
+  "display": "standalone"
+}

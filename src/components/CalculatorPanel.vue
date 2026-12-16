@@ -1,227 +1,59 @@
 <script setup lang="ts">
 import ExchangeRateCard from './ExchangeRateCard.vue'
 import { useCalculatorStore } from '../stores/calculator'
+import { t, costs, fees } from '../utils/locale'
 
 const store = useCalculatorStore()
-
-function fromRate(value: number) {
-  return Number((value * 100).toFixed(2))
-}
-
-function fromAmount(value: number) {
-  return Number.isFinite(value) ? String(value) : '0'
+const amounts = [['sellingPrice', t('当前售价','Selling price')], ...costs] as const
+const rates = [['targetProfitRate', t('目标利润率','Target margin')], ...fees] as const
+function fromRate(value: number) { return Number((value * 100).toFixed(2)) }
+function fromAmount(value: number) { return Number.isFinite(value) ? String(value) : '0' }
+function reset() {
+  if (window.confirm(t('清除当前试算并重置所有字段？','Clear this estimate and reset all fields?'))) store.reset()
 }
 </script>
 
 <template>
-  <section class="card input-card">
-    <div class="card-header">
-      <div>
-        <p class="eyebrow">Seller Input</p>
-        <h2>参数录入</h2>
-      </div>
-      <div class="input-actions">
-        <label class="currency-control">
-          <span>先选币种</span>
-          <select v-model="store.input.currency">
-            <option value="CNY">CNY 人民币</option>
-            <option value="USD">USD 美元</option>
-            <option value="EUR">EUR 欧元</option>
-            <option value="GBP">GBP 英镑</option>
-          </select>
-        </label>
-        <button class="text-button" @click="store.reset">重置</button>
+  <section class="input-card">
+    <div class="line">
+      <h2>{{ t('单件成本','Price and unit costs') }}</h2>
+      <div class="buttons">
+        <select v-model="store.input.currency" :aria-label="t('先选币种','Pricing currency')">
+          <option value="CNY">{{ t('CNY 人民币','CNY') }}</option>
+          <option value="USD">{{ t('USD 美元','USD') }}</option>
+          <option value="EUR">{{ t('EUR 欧元','EUR') }}</option>
+          <option value="GBP">{{ t('GBP 英镑','GBP') }}</option>
+        </select>
+        <button class="text-button" @click="reset">{{ t('重置','Reset') }}</button>
       </div>
     </div>
-
     <div class="form-grid">
-      <label class="field highlight-field">
-        <span class="field-title">当前售价</span>
-        <input
-          :value="fromAmount(store.input.sellingPrice)"
-          type="text"
-          inputmode="decimal"
-          maxlength="11"
-          @input="store.updateAmount('sellingPrice', ($event.target as HTMLInputElement).value)"
-        />
-        <small>回答：我卖这个价，单件能赚多少？</small>
+      <label v-for="[key, title] in amounts" :key="key" class="field">
+        <span>{{ title }}</span>
+        <input :value="fromAmount(store.input[key])" type="text" inputmode="decimal" maxlength="11"
+          @focus="($event.target as HTMLInputElement).select()"
+          @input="store.updateAmount(key, ($event.target as HTMLInputElement).value)"
+          @blur="($event.target as HTMLInputElement).value = fromAmount(store.input[key])" />
       </label>
-
-      <label class="field">
-        <span class="field-title">产品成本</span>
-        <input
-          :value="fromAmount(store.input.productCost)"
-          type="text"
-          inputmode="decimal"
-          maxlength="11"
-          @input="store.updateAmount('productCost', ($event.target as HTMLInputElement).value)"
-        />
-        <small>单件商品采购成本，最高 99,999,999</small>
-      </label>
-
-      <label class="field">
-        <span class="field-title">头程费用</span>
-        <input
-          :value="fromAmount(store.input.firstMileCost)"
-          type="text"
-          inputmode="decimal"
-          maxlength="11"
-          @input="store.updateAmount('firstMileCost', ($event.target as HTMLInputElement).value)"
-        />
-        <small>工厂到海外仓、平台仓或目的国的成本</small>
-      </label>
-
-      <label class="field">
-        <span class="field-title">尾程费用</span>
-        <input
-          :value="fromAmount(store.input.lastMileCost)"
-          type="text"
-          inputmode="decimal"
-          maxlength="11"
-          @input="store.updateAmount('lastMileCost', ($event.target as HTMLInputElement).value)"
-        />
-        <small>仓库到买家的配送费用</small>
-      </label>
-
-      <label class="field rate-field">
-        <span class="field-title">平台佣金 %</span>
-        <input
-          :value="fromRate(store.input.platformFeeRate)"
-          type="text"
-          inputmode="decimal"
-          maxlength="6"
-          @input="store.updateRate('platformFeeRate', ($event.target as HTMLInputElement).value)"
-        />
-        <small>常见参考：独立站 2%-5%，TikTok Shop 2%-8%，Amazon 8%-15%</small>
-      </label>
-
-      <label class="field rate-field">
-        <span class="field-title">支付手续费 %</span>
-        <input
-          :value="fromRate(store.input.paymentFeeRate)"
-          type="text"
-          inputmode="decimal"
-          maxlength="6"
-          @input="store.updateRate('paymentFeeRate', ($event.target as HTMLInputElement).value)"
-        />
-        <small>常见参考：Stripe/PayPal/信用卡约 2.9%-4.5%</small>
-      </label>
-
-      <label class="field rate-field">
-        <span class="field-title">广告费率 %</span>
-        <input
-          :value="fromRate(store.input.adFeeRate)"
-          type="text"
-          inputmode="decimal"
-          maxlength="6"
-          @input="store.updateRate('adFeeRate', ($event.target as HTMLInputElement).value)"
-        />
-        <small>常见参考：成熟品 8%-15%，新品测试 15%-30%</small>
-      </label>
-
-      <label class="field rate-field">
-        <span class="field-title">活动扣点 %</span>
-        <input
-          :value="fromRate(store.input.activityFeeRate)"
-          type="text"
-          inputmode="decimal"
-          maxlength="6"
-          @input="store.updateRate('activityFeeRate', ($event.target as HTMLInputElement).value)"
-        />
-        <small>活动服务费、促销扣点或平台额外活动成本</small>
-      </label>
-
-      <label class="field rate-field">
-        <span class="field-title">达人佣金 %</span>
-        <input
-          :value="fromRate(store.input.affiliateFeeRate)"
-          type="text"
-          inputmode="decimal"
-          maxlength="6"
-          @input="store.updateRate('affiliateFeeRate', ($event.target as HTMLInputElement).value)"
-        />
-        <small>达人、联盟、分销或渠道抽成</small>
-      </label>
-
-      <label class="field rate-field">
-        <span class="field-title">其他比例扣款 %</span>
-        <input
-          :value="fromRate(store.input.otherFeeRate)"
-          type="text"
-          inputmode="decimal"
-          maxlength="6"
-          @input="store.updateRate('otherFeeRate', ($event.target as HTMLInputElement).value)"
-        />
-        <small>按售价比例扣除的杂费、汇损或风险预留</small>
-      </label>
-
-      <label class="field rate-field">
-        <span class="field-title">目标利润率 %</span>
-        <input
-          :value="fromRate(store.input.targetProfitRate)"
-          type="text"
-          inputmode="decimal"
-          maxlength="6"
-          @input="store.updateRate('targetProfitRate', ($event.target as HTMLInputElement).value)"
-        />
-        <small>常见参考：低价走量 10%-20%，常规利润 20%-35%</small>
-      </label>
-
-      <label class="field">
-        <span class="field-title">仓储费</span>
-        <input
-          :value="fromAmount(store.input.storageCost)"
-          type="text"
-          inputmode="decimal"
-          maxlength="11"
-          @input="store.updateAmount('storageCost', ($event.target as HTMLInputElement).value)"
-        />
-        <small>单件仓储或履约分摊成本</small>
-      </label>
-
-      <label class="field">
-        <span class="field-title">税费</span>
-        <input
-          :value="fromAmount(store.input.taxCost)"
-          type="text"
-          inputmode="decimal"
-          maxlength="11"
-          @input="store.updateAmount('taxCost', ($event.target as HTMLInputElement).value)"
-        />
-        <small>关税、VAT 或其他税费分摊</small>
-      </label>
-
-      <label class="field">
-        <span class="field-title">退货损耗</span>
-        <input
-          :value="fromAmount(store.input.returnLossCost)"
-          type="text"
-          inputmode="decimal"
-          maxlength="11"
-          @input="store.updateAmount('returnLossCost', ($event.target as HTMLInputElement).value)"
-        />
-        <small>退货、破损或售后损耗分摊</small>
-      </label>
-
-      <label class="field">
-        <span class="field-title">其他固定扣款</span>
-        <input
-          :value="fromAmount(store.input.otherCost)"
-          type="text"
-          inputmode="decimal"
-          maxlength="11"
-          @input="store.updateAmount('otherCost', ($event.target as HTMLInputElement).value)"
-        />
-        <small>包装、人工、赠品等每单固定分摊成本</small>
-      </label>
-
     </div>
-
-    <div class="rate-reference">
-      <strong>费率按售价百分比计算</strong>
-      <span>固定扣款直接相加，比例扣款按售价计算；例如售价 ¥100、平台佣金 8%，平台费就是 ¥8。</span>
+    <small>{{ t('请先统一币种，切换币种不会换算金额。单项上限 99,999,999。','Use one currency. Switching currency does not convert amounts. Maximum per field: 99,999,999.') }}</small>
+    <h2>{{ t('利润目标与扣费','Margin and fees') }}</h2>
+    <div class="form-grid">
+      <label v-for="[key, title] in rates" :key="key" class="field">
+        <span>{{ title }} %</span>
+        <input :value="fromRate(store.input[key])" type="text" inputmode="decimal" maxlength="5"
+          @focus="($event.target as HTMLInputElement).select()"
+          @input="store.updateRate(key, ($event.target as HTMLInputElement).value)"
+          @blur="($event.target as HTMLInputElement).value = String(fromRate(store.input[key]))" />
+      </label>
     </div>
-
+    <small>{{ t('目标利润率上限 80%，单项扣费率上限 90%。扣费按售价计算。','Target margin is capped at 80%. Each fee is capped at 90% of the selling price.') }}</small>
+    <details>
+      <summary>{{ t('费用口径与示例','Cost definitions and examples') }}</summary>
+      <p>{{ t('头程从工厂到目的仓，尾程从仓库到买家。仓储、关税、退货和包装按单件分摊。其他比例扣款可包含汇损。','Inbound shipping covers the factory to the warehouse. Last-mile delivery covers the buyer’s address. Allocate storage, duties, returns and packaging per unit. Include exchange losses in other fees.') }}</p>
+      <p>{{ t('示例费率不代表当前平台报价。例如售价 ¥100、佣金 8%，平台费为 ¥8。平台佣金示例为独立站 2%–5%、TikTok Shop 2%–8%、Amazon 8%–15%，支付费 2.9%–4.5%。','These examples are not live platform quotes. At $100, an 8% commission costs $8. Sample fees are 2%–5% for online stores, 2%–8% for TikTok Shop and 8%–15% for Amazon. Payment fees range from 2.9% to 4.5% in these examples.') }}</p>
+      <p>{{ t('广告费率可试算成熟品 8%–15%、新品 15%–30%。目标利润率可对比走量 10%–20% 与常规 20%–35%。','Try ad rates of 8%–15% for existing products or 15%–30% for launches. Compare a volume margin of 10%–20% with a standard 20%–35% example.') }}</p>
+    </details>
     <ExchangeRateCard />
   </section>
 </template>

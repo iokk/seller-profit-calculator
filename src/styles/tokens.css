@@ -1,0 +1,43 @@
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-paper: #f5f2ea;
+  --color-paper-2: #fffef9;
+  --color-paper-3: #ebe7dc;
+  --color-ink: #211e19;
+  --color-muted: #655e53;
+  --color-rule: #d1cbbd;
+  --color-accent-ink: var(--color-ink);
+  --color-accent: #ff7a39;
+  --color-focus: #a5410c;
+  --color-success: #246142;
+  --color-error: #a22e22;
+  --font-body: "Red Hat Text", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: "Red Hat Display", var(--font-body);
+  --font-outlier: "Red Hat Mono", ui-monospace, monospace;
+  --tracking-display: -0.025em;
+  --display-weight: 600;
+  --radius-pill: 6px;
+}
+@font-face {
+  font-family: 'Red Hat Display';
+  src: url('/fonts/redhatdisplay.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Red Hat Text';
+  src: url('/fonts/redhattext.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Red Hat Mono';
+  src: url('/fonts/redhatmono.woff2') format('woff2');
+  font-weight: 400 600;
+  font-display: swap;
+}

@@ -1,169 +1,67 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useScreenshot } from '../composables/useScreenshot'
 import { useCalculatorStore } from '../stores/calculator'
-import { formatMoney, formatPercent } from '../utils/format'
+import { formatMoney, formatPercent as percent } from '../utils/format'
+import { t, costs, fees, locale } from '../utils/locale'
 
 const store = useCalculatorStore()
+const r = computed(() => store.result)
+const money = (v: number) => formatMoney(v, store.input.currency)
 const cardRef = ref<HTMLElement | null>(null)
 const status = ref('')
+const busy = ref(false)
 const { downloadElementAsImage, copyElementAsImage } = useScreenshot()
+watch(r, () => { status.value = '' })
 
-async function downloadImage() {
-  if (!cardRef.value) return
-  status.value = ''
-  await downloadElementAsImage(cardRef.value, 'buyer-price-explanation.png')
-}
-
-async function copyImage() {
-  if (!cardRef.value) return
-  status.value = ''
-
+async function exportQuote(copy: boolean) {
+  if (!cardRef.value || busy.value) return
+  busy.value = true
+  status.value = t('正在生成图片','Preparing image…')
   try {
-    await copyElementAsImage(cardRef.value)
-    status.value = '图片已复制，分享前请核对成本与利润信息。'
-  } catch (error) {
-    status.value = error instanceof Error ? error.message : '复制失败，请使用下载截图。'
+    if (copy) await copyElementAsImage(cardRef.value)
+    else await downloadElementAsImage(cardRef.value, 'buyer-price-explanation.png')
+    status.value = copy ? t('已复制图片','Image copied') : t('已请求下载','Download requested')
+  } catch {
+    status.value = copy ? t('复制失败，请下载图片。','Could not copy. Download the image instead.') :
+      t('下载失败，请检查浏览器权限。','Download failed. Check browser permissions.')
+  } finally {
+    busy.value = false
   }
 }
 </script>
 
 <template>
-  <section class="card buyer-section">
-    <div class="card-header">
-      <div>
-        <p class="eyebrow">Buyer Card</p>
-        <h2>报价核对工具</h2>
-      </div>
-      <div v-if="store.result.canRecommendPrice" class="button-group">
-        <button @click="downloadImage">一键截图</button>
-        <button class="secondary" @click="copyImage">复制图片</button>
+  <section id="quote" class="buyer-section">
+    <div class="line">
+      <h2>{{ t('报价核对工具','Quote review') }}</h2>
+      <div v-if="r.canRecommendPrice" class="buttons">
+        <button @click="exportQuote(true)" :disabled="busy">{{ t('复制图片','Copy image') }}</button>
+        <button class="primary" @click="exportQuote(false)" :disabled="busy">{{ t('一键截图','Download PNG') }}</button>
       </div>
     </div>
-
-    <p v-if="!store.result.canRecommendPrice">{{ store.result.pricingWarning }}</p>
-    <p v-else>截图含成本、扣费和利润，分享前请核对。</p>
-    <p v-if="status && store.result.canRecommendPrice" class="status">{{ status }}</p>
-
-    <div v-if="store.result.canRecommendPrice" ref="cardRef" class="buyer-card">
-      <p class="buyer-badge">Price Check</p>
-
-      <div class="share-headline">
-        <div>
-          <h3>报价核对清单</h3>
-          <p>含固定成本、比例扣款、当前售价利润和目标利润建议售价。</p>
-        </div>
-        <div class="share-price">
-          <span>建议售价</span>
-          <strong>{{ formatMoney(store.result.recommendedPrice, store.input.currency) }}</strong>
-        </div>
+    <p v-if="!r.canRecommendPrice">{{ t('请先填写固定成本，并确保扣费与目标利润率之和低于 100%。','Enter a fixed cost and keep fees plus target margin below 100%.') }}</p>
+    <p v-else>{{ t('截图含成本、扣费和利润，分享前请核对。','The image includes your costs, fees and profit. Check before sharing.') }}</p>
+    <p role="status">{{ status }}</p>
+    <div v-if="r.canRecommendPrice" ref="cardRef" class="buyer-card">
+      <div class="line"><h3>{{ t('报价核对清单','Itemized quote') }}</h3><span>{{ new Date().toLocaleDateString(locale) }} / {{ store.input.currency }}</span></div>
+      <div class="columns">
+        <dl>
+          <div v-for="[key, label] in costs" :key="key"><dt>{{ label }}</dt><dd>{{ money(store.input[key]) }}</dd></div>
+          <div class="total"><dt>{{ t('固定成本','Fixed costs') }}</dt><dd>{{ money(r.fixedCost) }}</dd></div>
+        </dl>
+        <dl>
+          <div v-for="[key,label,amount] in fees" :key="key"><dt>{{ label }} ({{ percent(store.input[key]) }})</dt><dd>{{ money(r[amount]) }}</dd></div>
+          <div><dt>{{ t('扣费合计','Fees at target price') }} ({{ percent(r.variableFeeRate) }})</dt><dd>{{ money(r.totalVariableFee) }}</dd></div>
+          <div class="total"><dt>{{ t('目标利润','Target profit') }} ({{ percent(r.profitRate) }})</dt><dd>{{ money(r.profit) }}</dd></div>
+        </dl>
       </div>
-
-      <div class="share-metrics">
-        <div class="cost">
-          <span>固定成本</span>
-          <strong>{{ formatMoney(store.result.fixedCost, store.input.currency) }}</strong>
-        </div>
-        <div class="price">
-          <span>保本售价</span>
-          <strong>{{ formatMoney(store.result.breakEvenPrice, store.input.currency) }}</strong>
-        </div>
-        <div class="profit-card">
-          <span>当前售价利润</span>
-          <strong>{{ formatMoney(store.result.sellingPriceProfit, store.input.currency) }}</strong>
-        </div>
-        <div class="profit-card">
-          <span>目标售价利润</span>
-          <strong>{{ formatMoney(store.result.profit, store.input.currency) }}</strong>
-        </div>
-      </div>
-
-      <div class="share-section">
-        <h4>成本明细</h4>
-        <div class="share-table">
-          <div><span>产品成本</span><strong>{{ formatMoney(store.input.productCost, store.input.currency) }}</strong></div>
-          <div><span>头程费用</span><strong>{{ formatMoney(store.input.firstMileCost, store.input.currency) }}</strong></div>
-          <div><span>尾程费用</span><strong>{{ formatMoney(store.input.lastMileCost, store.input.currency) }}</strong></div>
-          <div><span>仓储费</span><strong>{{ formatMoney(store.input.storageCost, store.input.currency) }}</strong></div>
-          <div><span>税费</span><strong>{{ formatMoney(store.input.taxCost, store.input.currency) }}</strong></div>
-          <div><span>退货损耗</span><strong>{{ formatMoney(store.input.returnLossCost, store.input.currency) }}</strong></div>
-          <div><span>其他固定扣款</span><strong>{{ formatMoney(store.input.otherCost, store.input.currency) }}</strong></div>
-        </div>
-      </div>
-
-      <div class="share-section">
-        <h4>按建议售价计算的费用</h4>
-        <div class="share-table">
-          <div>
-            <span>平台费</span>
-            <strong>{{ formatMoney(store.result.recommendedPrice, store.input.currency) }} × {{ formatPercent(store.input.platformFeeRate) }} = {{ formatMoney(store.result.platformFee, store.input.currency) }}</strong>
-          </div>
-          <div>
-            <span>支付费</span>
-            <strong>{{ formatMoney(store.result.recommendedPrice, store.input.currency) }} × {{ formatPercent(store.input.paymentFeeRate) }} = {{ formatMoney(store.result.paymentFee, store.input.currency) }}</strong>
-          </div>
-          <div>
-            <span>广告费</span>
-            <strong>{{ formatMoney(store.result.recommendedPrice, store.input.currency) }} × {{ formatPercent(store.input.adFeeRate) }} = {{ formatMoney(store.result.adFee, store.input.currency) }}</strong>
-          </div>
-          <div>
-            <span>活动扣点</span>
-            <strong>{{ formatMoney(store.result.recommendedPrice, store.input.currency) }} × {{ formatPercent(store.input.activityFeeRate) }} = {{ formatMoney(store.result.activityFee, store.input.currency) }}</strong>
-          </div>
-          <div>
-            <span>达人佣金</span>
-            <strong>{{ formatMoney(store.result.recommendedPrice, store.input.currency) }} × {{ formatPercent(store.input.affiliateFeeRate) }} = {{ formatMoney(store.result.affiliateFee, store.input.currency) }}</strong>
-          </div>
-          <div>
-            <span>其他比例扣款</span>
-            <strong>{{ formatMoney(store.result.recommendedPrice, store.input.currency) }} × {{ formatPercent(store.input.otherFeeRate) }} = {{ formatMoney(store.result.otherVariableFee, store.input.currency) }}</strong>
-          </div>
-          <div>
-            <span>变动费用合计</span>
-            <strong>{{ formatMoney(store.result.totalVariableFee, store.input.currency) }}</strong>
-          </div>
-        </div>
-      </div>
-
-      <div class="share-section formula-share-section">
-        <h4>计算逻辑</h4>
-        <ol>
-          <li>
-            固定成本 = 产品 + 头程 + 尾程 + 仓储 + 税费 + 退货损耗 + 其他 =
-            {{ formatMoney(store.result.fixedCost, store.input.currency) }}
-          </li>
-          <li>
-            变动费率 = 平台佣金 {{ formatPercent(store.input.platformFeeRate) }} + 支付手续费
-            {{ formatPercent(store.input.paymentFeeRate) }} + 广告费率
-            {{ formatPercent(store.input.adFeeRate) }} + 活动扣点
-            {{ formatPercent(store.input.activityFeeRate) }} + 达人佣金
-            {{ formatPercent(store.input.affiliateFeeRate) }} + 其他比例扣款
-            {{ formatPercent(store.input.otherFeeRate) }} = {{ formatPercent(store.result.variableFeeRate) }}
-          </li>
-          <li>
-            当前售价利润 = 当前售价 - 固定成本 - 当前售价下的比例扣款 =
-            {{ formatMoney(store.result.sellingPriceProfit, store.input.currency) }}
-          </li>
-          <li>
-            建议售价 = 固定成本 ÷ (1 - 变动费率 - 目标利润率) =
-            {{ formatMoney(store.result.fixedCost, store.input.currency) }} ÷ (1 -
-            {{ formatPercent(store.result.variableFeeRate) }} -
-            {{ formatPercent(store.input.targetProfitRate) }}) =
-            {{ formatMoney(store.result.recommendedPrice, store.input.currency) }}
-          </li>
-          <li>
-            利润 = 建议售价 - 固定成本 - 变动费用 =
-            {{ formatMoney(store.result.profit, store.input.currency) }}
-          </li>
-        </ol>
-      </div>
-
-      <p class="buyer-note">此清单为估算参考，实际费用会因平台、物流、地区和活动政策变化；页面本地计算，不需要登录，输入值保存在本机浏览器。</p>
-
-      <div class="buyer-footer">
-        <span>开源工具 · 本地计算 · 隐私友好</span>
-        <span>{{ new Date().toLocaleDateString() }}</span>
-      </div>
+      <dl>
+        <div><dt>{{ t('当前售价利润','Current profit') }}</dt><dd>{{ money(r.sellingPrice) }} − {{ money(r.fixedCost) }} − {{ money(r.sellingPriceVariableFee) }} = {{ money(r.sellingPriceProfit) }}</dd></div>
+        <div><dt>{{ t('保本售价','Break-even price') }}</dt><dd>{{ money(r.breakEvenPrice) }}</dd></div>
+        <div class="total"><dt>{{ t('建议售价','Target price') }}</dt><dd>{{ money(r.fixedCost) }} ÷ (1 − {{ percent(r.variableFeeRate) }} − {{ percent(store.input.targetProfitRate) }}) = {{ money(r.recommendedPrice) }}</dd></div>
+      </dl>
+      <small>{{ t('白子跨境 / 仅供估算，实际费用以账单为准。无需登录，数据在本机计算和保存。','Nowdn / Estimate only. Check actual charges on invoices. Calculated and stored locally without sign-in.') }}</small>
     </div>
   </section>
 </template>

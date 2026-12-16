@@ -8,10 +8,10 @@ import ResultPanel from './components/ResultPanel.vue'
 <template>
   <PresetBar />
   <section class="workspace-grid">
-    <ResultPanel />
     <div class="input-stack" id="inputs">
       <CalculatorPanel />
     </div>
+    <ResultPanel />
   </section>
   <BuyerShareCard />
 </template>

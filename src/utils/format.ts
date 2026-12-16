@@ -1,7 +1,8 @@
+import { locale } from './locale'
 import type { Currency } from '../types/calculator'
 
 export function formatMoney(value: number, currency: Currency = 'CNY') {
-  return new Intl.NumberFormat('zh-CN', {
+  return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
     maximumFractionDigits: 2

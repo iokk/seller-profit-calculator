@@ -1,4 +1,8 @@
-# 跨境卖家计算器
+# 跨境卖家计算器 / Seller profit calculator
+
+[English calculator](https://123.nowdn.com/en/) · [Nowdn](https://nowdn.com/en/) · [Seller assistant](https://nowdn.com/en/seller/)
+
+Two static entry points share the same pricing engine and browser storage. Deploy the entire dist directory with /en/index.html enabled as the directory index. The Red Hat fonts ship under their respective SIL Open Font Licenses in public/fonts.
 
 <p>
   <img width="360" alt="跨境卖家计算器页面预览" src="https://github.com/user-attachments/assets/76a2bf09-b12f-41e6-a11e-d5de05124d30" />
@@ -39,7 +43,7 @@ GitHub：<https://github.com/iokk/seller-profit-calculator>
 
 运行 `npm ci` 和 `npm run build` 后，将整个 `dist/` 目录中的文件上传至静态网站根目录，包含按需加载的截图模块。无需运行 Node 服务或数据库。自托管时替换 index.html、public/robots.txt 和 public/sitemap.xml 中的站点地址。
 
-使用 Node.js 22.22 或更高版本执行 `node --experimental-strip-types --test tests/profit.test.mjs` 检查利润反算及高费率边界。
+使用 Node.js 22.22 或更高版本执行 `node --experimental-strip-types --test tests/*.test.mjs` 检查利润反算及高费率边界。
 
 <details>
 <summary><strong>计算逻辑</strong></summary>

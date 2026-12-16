@@ -1,15 +1,16 @@
 {
-  "name": "跨境卖家计算器",
+  "name": "跨境卖家利润计算器",
   "short_name": "卖家计算器",
   "icons": [
     {
       "src": "/favicon.svg",
-      "sizes": "64x64",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "sizes": "any",
+      "type": "image/svg+xml"
     }
   ],
-  "theme_color": "#1954cd",
-  "background_color": "#F8FAFC",
+  "start_url": "/",
+  "lang": "zh-CN",
+  "theme_color": "#f5f2ea",
+  "background_color": "#f5f2ea",
   "display": "standalone"
 }

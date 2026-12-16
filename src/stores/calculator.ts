@@ -1,3 +1,4 @@
+import { t } from '../utils/locale'
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import type { CalculatorInput, Preset } from '../types/calculator'
@@ -41,14 +42,14 @@ const defaultInput: CalculatorInput = {
   returnLossCost: 0,
   otherCost: 0,
   targetProfitRate: 0,
-  currency: 'CNY'
+  currency: t('CNY', 'USD') as CalculatorInput['currency']
 }
 
 const defaultPresets: Preset[] = [
   {
     id: 'independent-site',
-    name: '独立站',
-    description: '适合 Shopify、WooCommerce 等独立站卖家',
+    name: t('独立站', 'Online store'),
+    description: t('适合 Shopify、WooCommerce 等独立站卖家', 'Shopify, WooCommerce and similar stores'),
     input: {
       platformFeeRate: 0.02,
       paymentFeeRate: 0.035,
@@ -59,7 +60,7 @@ const defaultPresets: Preset[] = [
   {
     id: 'amazon-fba',
     name: 'Amazon FBA',
-    description: '适合亚马逊 FBA 初步估算',
+    description: t('适合亚马逊 FBA 初步估算', 'Estimate Amazon fulfillment costs'),
     input: {
       platformFeeRate: 0.15,
       paymentFeeRate: 0.02,
@@ -70,7 +71,7 @@ const defaultPresets: Preset[] = [
   {
     id: 'tiktok-shop',
     name: 'TikTok Shop',
-    description: '适合 TikTok Shop 卖家快速测算',
+    description: t('适合 TikTok Shop 卖家快速测算', 'Estimate TikTok Shop fees'),
     input: {
       platformFeeRate: 0.06,
       paymentFeeRate: 0.03,
@@ -80,8 +81,8 @@ const defaultPresets: Preset[] = [
   },
   {
     id: 'oversea-warehouse',
-    name: '海外仓',
-    description: '适合海外仓发货模式',
+    name: t('海外仓', 'Warehouse'),
+    description: t('适合海外仓发货模式', 'Estimate overseas fulfillment costs'),
     input: {
       firstMileCost: 10,
       lastMileCost: 12,

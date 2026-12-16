@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t, locale } from '../utils/locale'
 import { computed, ref, watch } from 'vue'
 import { useCalculatorStore } from '../stores/calculator'
 import type { Currency } from '../types/calculator'
@@ -28,7 +29,7 @@ const convertedPrice = computed(() =>
   activeRate.value ? store.result.recommendedPrice / activeRate.value : null
 )
 const rateLabel = computed(() => `1 ${referenceCurrency.value} = ? ${quoteCurrency.value}`)
-const convertedLabel = computed(() => `建议售价折算为 ${referenceCurrency.value}`)
+const convertedLabel = computed(() => `${t('建议售价折算为', 'Target price in')} ${referenceCurrency.value}`)
 
 watch(
   quoteCurrency,
@@ -64,6 +65,7 @@ async function fetchRate() {
 
   const request = new AbortController()
   controller = request
+  rateDate.value = ''
   isLoading.value = true
   rate.value = null
 
@@ -82,7 +84,7 @@ async function fetchRate() {
     rate.value = Number(data.rate)
     rateDate.value = data.date || ''
   } catch {
-    if (!request.signal.aborted) rateDate.value = '获取失败，请手动输入'
+    if (!request.signal.aborted) rateDate.value = t('获取失败，请手动输入','Rate unavailable. Enter a manual rate.')
   } finally {
     if (!request.signal.aborted) isLoading.value = false
   }
@@ -98,7 +100,7 @@ function updateCustomRate(value: string) {
 }
 
 function formatRate(value: number) {
-  return value.toLocaleString('zh-CN', {
+  return value.toLocaleString(locale, {
     minimumFractionDigits: 0,
     maximumFractionDigits: 5
   })
@@ -107,67 +109,29 @@ function formatRate(value: number) {
 
 <template>
   <section class="exchange-card">
-    <div class="exchange-header">
-      <div>
-        <p class="eyebrow">Exchange Rate</p>
-        <h2>汇率参考</h2>
-      </div>
-      <button type="button" :disabled="isLoading" @click="fetchRate">{{ isLoading ? '正在更新' : '获取参考汇率' }}</button>
+    <div class="line">
+      <h2>{{ t('汇率参考','Currency conversion') }}</h2>
+      <button type="button" :disabled="isLoading" @click="fetchRate">
+        {{ isLoading ? t('正在更新','Updating…') : t('获取参考汇率','Fetch rate') }}
+      </button>
     </div>
-
-    <div class="exchange-row">
-      <div class="exchange-pair">
-        <span>1</span>
-        <select v-model="referenceCurrency" aria-label="参考币种">
-          <option
-            v-for="option in currencyOptions"
-            :key="option.value"
-            :value="option.value"
-            :disabled="option.value === quoteCurrency"
-          >
-            {{ option.label }}
-          </option>
+    <div class="pair">
+      <label class="field">
+        <span>{{ t('参考币种','Convert to') }}</span>
+        <select v-model="referenceCurrency">
+          <option v-for="option in currencyOptions" :key="option.value"
+            :value="option.value" :disabled="option.value === quoteCurrency">{{ option.label }}</option>
         </select>
-        <strong>=</strong>
-        <span class="quote-code">{{ quoteCurrency }}</span>
-      </div>
-
-      <div class="exchange-rate">
-        <span>当前参考汇率</span>
-        <strong v-if="activeRate">
-          1 {{ referenceCurrency }} = {{ formatRate(activeRate) }} {{ quoteCurrency }}
-        </strong>
-        <strong v-else>等待汇率</strong>
-      </div>
-    </div>
-
-    <div class="exchange-row compact">
-      <label class="manual-rate">
-        <span>自定义汇率</span>
-        <input
-          :value="customRate"
-          type="text"
-          inputmode="decimal"
-          maxlength="9"
-          :placeholder="rateLabel"
-          @input="updateCustomRate(($event.target as HTMLInputElement).value)"
-        />
-        <small>最多 5 位小数，最高 999.99999</small>
       </label>
-      <div class="converted-preview">
-        <span>{{ convertedLabel }}</span>
-        <strong v-if="convertedPrice">
-          {{ formatMoney(convertedPrice, referenceCurrency) }}
-        </strong>
-        <strong v-else>--</strong>
-      </div>
+      <label class="field">
+        <span>{{ t('自定义汇率','Manual rate') }}</span>
+        <input :value="customRate" type="text" inputmode="decimal" maxlength="9" :placeholder="rateLabel"
+          @input="updateCustomRate(($event.target as HTMLInputElement).value)" />
+      </label>
     </div>
-
-    <div class="exchange-note">
-      <strong>汇率仅作参考</strong>
-      <span>
-        点击获取时向 Frankfurter 发送币种对，也可直接手填汇率。{{ rateDate }} 实际收款、结汇、平台入账和支付服务商扣费可能使用不同汇率、手续费或结算时间，请以账单为准。
-      </span>
-    </div>
+    <p role="status">{{ activeRate ? '1 ' + referenceCurrency + ' = ' + formatRate(activeRate) + ' ' + quoteCurrency : rateLabel }}
+      {{ Number(customRate) > 0 ? t('手动','Manual') : rateDate }}</p>
+    <div class="line">{{ convertedLabel }} <strong>{{ convertedPrice ? formatMoney(convertedPrice, referenceCurrency) : '—' }}</strong></div>
+    <small>{{ t('可手填汇率，最高 999.99999，最多 5 位小数。点击获取时向 Frankfurter 发送币种对。汇率仅供参考，实际费用以账单为准。','Enter up to 999.99999 with five decimal places. Fetching a rate sends the currency pair to Frankfurter. Settlement rates and fees may differ.') }}</small>
   </section>
 </template>
